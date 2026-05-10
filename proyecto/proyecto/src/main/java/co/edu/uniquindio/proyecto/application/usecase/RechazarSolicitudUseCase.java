@@ -18,7 +18,7 @@ public class RechazarSolicitudUseCase {
         this.service = service;
     }
 
-    public void ejecutar(String idSolicitud, String motivo, String idActor) {
+    public Solicitud ejecutar(String idSolicitud, String motivo, String idActor) {
         Solicitud solicitud = repository.findById(idSolicitud)
                 .orElseThrow(() -> new IllegalArgumentException("Solicitud no encontrada"));
 
@@ -26,6 +26,6 @@ public class RechazarSolicitudUseCase {
                 .orElseThrow(() -> new IllegalArgumentException("Actor no encontrado"));
 
         service.rechazarSolicitud(solicitud, motivo, actor);
-        repository.save(solicitud);
+        return repository.save(solicitud);
     }
 }

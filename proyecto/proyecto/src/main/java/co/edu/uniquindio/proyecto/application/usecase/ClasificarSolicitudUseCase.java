@@ -22,7 +22,7 @@ public class ClasificarSolicitudUseCase {
         this.service = service;
     }
 
-    public void ejecutar(String idSolicitud, Prioridad prioridad, String idActor) {
+    public Solicitud ejecutar(String idSolicitud, Prioridad prioridad, String idActor) {
 
         Solicitud solicitud = repository.findById(idSolicitud)
                 .orElseThrow(() -> new IllegalArgumentException("Solicitud no encontrada"));
@@ -32,6 +32,6 @@ public class ClasificarSolicitudUseCase {
 
         service.clasificarSolicitud(solicitud, prioridad, actor);
 
-        repository.save(solicitud);
+        return repository.save(solicitud);
     }
 }

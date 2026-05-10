@@ -6,23 +6,19 @@ import co.edu.uniquindio.proyecto.domain.exception.RecursoNoEncontradoException;
 import co.edu.uniquindio.proyecto.domain.repository.SolicitudRepository;
 import co.edu.uniquindio.proyecto.domain.repository.UsuarioRepository;
 import co.edu.uniquindio.proyecto.domain.service.GestionSolicitudService;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Cierra una solicitud atendida.
  */
+@RequiredArgsConstructor
 public class CerrarSolicitudUseCase {
 
     private final SolicitudRepository repository;
     private final UsuarioRepository usuarioRepository;
     private final GestionSolicitudService service;
 
-    public CerrarSolicitudUseCase(SolicitudRepository repository, UsuarioRepository usuarioRepository, GestionSolicitudService service) {
-        this.repository = repository;
-        this.usuarioRepository = usuarioRepository;
-        this.service = service;
-    }
-
-    public void ejecutar(String idSolicitud, String observacion, String idActor) {
+    public Solicitud ejecutar(String idSolicitud, String observacion, String idActor) {
 
         Solicitud solicitud = repository.findById(idSolicitud)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Solicitud no encontrada con ID: " + idSolicitud));
@@ -32,6 +28,6 @@ public class CerrarSolicitudUseCase {
 
         service.cerrarSolicitud(solicitud, observacion, actor);
 
-        repository.save(solicitud);
+        return repository.save(solicitud);
     }
 }

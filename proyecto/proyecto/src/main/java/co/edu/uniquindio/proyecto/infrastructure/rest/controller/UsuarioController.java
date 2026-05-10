@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -21,7 +20,6 @@ public class UsuarioController {
 
     private final CrearUsuarioUseCase crearUsuario;
     private final UsuarioMapper mapper;
-    private final PasswordEncoder passwordEncoder;
 
     @PostMapping
     @Operation(summary = "Registrar un nuevo usuario (Estudiante/Profesor/Admin)")
@@ -30,7 +28,7 @@ public class UsuarioController {
                 request.identificacion(),
                 request.nombreCompleto(),
                 request.email(),
-                passwordEncoder.encode(request.password()),
+                request.password(),
                 request.tipoUsuario()
         );
         return ResponseEntity.status(201).body(mapper.toDetalleResponse(usuario));

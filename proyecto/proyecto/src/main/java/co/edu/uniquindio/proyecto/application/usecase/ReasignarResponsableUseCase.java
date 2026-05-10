@@ -18,7 +18,7 @@ public class ReasignarResponsableUseCase {
         this.service = service;
     }
 
-    public void ejecutar(String idSolicitud, String idNuevoResponsable, String idActor) {
+    public Solicitud ejecutar(String idSolicitud, String idNuevoResponsable, String idActor) {
         Solicitud solicitud = repository.findById(idSolicitud)
                 .orElseThrow(() -> new IllegalArgumentException("Solicitud no encontrada"));
 
@@ -29,6 +29,6 @@ public class ReasignarResponsableUseCase {
                 .orElseThrow(() -> new IllegalArgumentException("Actor no encontrado"));
 
         service.reasignarResponsable(solicitud, nuevoResponsable, actor);
-        repository.save(solicitud);
+        return repository.save(solicitud);
     }
 }

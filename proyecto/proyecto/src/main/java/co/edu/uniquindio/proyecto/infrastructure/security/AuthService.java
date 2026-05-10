@@ -28,7 +28,7 @@ public class AuthService {
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
         
         UserDetails userDetails = User.builder()
-                .username(user.getEmail().toString())
+                .username(user.getEmail().getDireccion())
                 .password(user.getPassword())
                 .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRol().name())))
                 .build();

@@ -11,7 +11,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -20,6 +22,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/solicitudes")
+@RequiredArgsConstructor
 @Tag(name = "Solicitudes", description = "Gestión del agregado Solicitud")
 public class SolicitudController {
 
@@ -37,37 +40,9 @@ public class SolicitudController {
     private final ReabrirSolicitudUseCase reabrir;
     private final SolicitudMapper mapper;
 
-    public SolicitudController(
-            CrearSolicitudUseCase crear,
-            ObtenerSolicitudUseCase obtener,
-            ListarSolicitudesUseCase listar,
-            ObtenerHistorialSolicitudUseCase historial,
-            ClasificarSolicitudUseCase clasificar,
-            AsignarResponsableUseCase asignar,
-            ReasignarResponsableUseCase reasignar,
-            AtenderSolicitudUseCase atender,
-            CerrarSolicitudUseCase cerrar,
-            CancelarSolicitudUseCase cancelar,
-            RechazarSolicitudUseCase rechazar,
-            ReabrirSolicitudUseCase reabrir,
-            SolicitudMapper mapper) {
-        this.crear = crear;
-        this.obtener = obtener;
-        this.listar = listar;
-        this.historial = historial;
-        this.clasificar = clasificar;
-        this.asignar = asignar;
-        this.reasignar = reasignar;
-        this.atender = atender;
-        this.cerrar = cerrar;
-        this.cancelar = cancelar;
-        this.rechazar = rechazar;
-        this.reabrir = reabrir;
-        this.mapper = mapper;
-    }
-
     private String obtenerUsuarioLogueado() {
-        return org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName();
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        return (auth != null) ? auth.getName() : "sistema";
     }
 
     @PostMapping
@@ -88,20 +63,20 @@ public class SolicitudController {
     @GetMapping("/{id}")
     @Operation(summary = "Obtener detalle de una solicitud")
     public ResponseEntity<SolicitudDetalleResponse> obtener(@PathVariable String id) {
-        Solicitud solicitud = obtener.ejecutar(id);
-        return ResponseEntity.ok(mapper.toDetalleResponse(solicitud));
+        return ResponseEntity.ok(mapper.toDetalleResponse(obtener.ejecutar(id)));
     }
 
     @GetMapping("/all")
     @Operation(summary = "Listar todas las solicitudes con paginación y filtros")
-    public ResponseEntity<List<SolicitudResumenResponse>> listar(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) EstadoSolicitud estado,
-            @RequestParam(required = false) String tipo,
-            @RequestParam(required = false) String idSolicitante,
-            @RequestParam(required = false) String idResponsable) {
-        List<Solicitud> solicitudes = listar.ejecutar(estado, tipo, idSolicitante, idResponsable, page, size);
+    public ResponseEntity<List<SolicitudResumenResponse>> listar(@Valid SolicitudFilterRequest filter) {
+        List<Solicitud> solicitudes = listar.ejecutar(
+                filter.estado(),
+                filter.tipo(),
+                filter.idSolicitante(),
+                filter.idResponsable(),
+                filter.page(),
+                filter.size()
+        );
         return ResponseEntity.ok(mapper.toResumenResponseList(solicitudes));
     }
 
@@ -117,8 +92,8 @@ public class SolicitudController {
     public ResponseEntity<SolicitudDetalleResponse> clasificar(
             @PathVariable String id,
             @Valid @RequestBody ClasificarSolicitudRequest request) {
-        clasificar.ejecutar(id, new Prioridad(request.prioridad(), request.justificacion()), obtenerUsuarioLogueado());
-        return obtener(id);
+        Solicitud solicitud = clasificar.ejecutar(id, new Prioridad(request.prioridad(), request.justificacion()), obtenerUsuarioLogueado());
+        return ResponseEntity.ok(mapper.toDetalleResponse(solicitud));
     }
 
     @PatchMapping("/{id}/responsable")
@@ -126,15 +101,15 @@ public class SolicitudController {
     public ResponseEntity<SolicitudDetalleResponse> asignar(
             @PathVariable String id,
             @Valid @RequestBody AsignarResponsableRequest request) {
-        asignar.ejecutar(id, request.idResponsable(), obtenerUsuarioLogueado());
-        return obtener(id);
+        Solicitud solicitud = asignar.ejecutar(id, request.idResponsable(), obtenerUsuarioLogueado());
+        return ResponseEntity.ok(mapper.toDetalleResponse(solicitud));
     }
 
     @PostMapping("/{id}/atender")
     @Operation(summary = "Marcar solicitud como atendida")
     public ResponseEntity<SolicitudDetalleResponse> atender(@PathVariable String id) {
-        atender.ejecutar(id, obtenerUsuarioLogueado());
-        return obtener(id);
+        Solicitud solicitud = atender.ejecutar(id, obtenerUsuarioLogueado());
+        return ResponseEntity.ok(mapper.toDetalleResponse(solicitud));
     }
 
     @PutMapping("/{id}/cerrar")
@@ -142,8 +117,8 @@ public class SolicitudController {
     public ResponseEntity<SolicitudDetalleResponse> cerrar(
             @PathVariable String id,
             @Valid @RequestBody CerrarSolicitudRequest request) {
-        cerrar.ejecutar(id, request.observacion(), obtenerUsuarioLogueado());
-        return obtener(id);
+        Solicitud solicitud = cerrar.ejecutar(id, request.observacion(), obtenerUsuarioLogueado());
+        return ResponseEntity.ok(mapper.toDetalleResponse(solicitud));
     }
 
     @PostMapping("/{id}/cancelar")
@@ -151,8 +126,8 @@ public class SolicitudController {
     public ResponseEntity<SolicitudDetalleResponse> cancelar(
             @PathVariable String id,
             @Valid @RequestBody CancelarSolicitudRequest request) {
-        cancelar.ejecutar(id, request.motivo(), obtenerUsuarioLogueado());
-        return obtener(id);
+        Solicitud solicitud = cancelar.ejecutar(id, request.motivo(), obtenerUsuarioLogueado());
+        return ResponseEntity.ok(mapper.toDetalleResponse(solicitud));
     }
 
     @PostMapping("/{id}/rechazar")
@@ -160,8 +135,8 @@ public class SolicitudController {
     public ResponseEntity<SolicitudDetalleResponse> rechazar(
             @PathVariable String id,
             @Valid @RequestBody RechazarSolicitudRequest request) {
-        rechazar.ejecutar(id, request.motivo(), obtenerUsuarioLogueado());
-        return obtener(id);
+        Solicitud solicitud = rechazar.ejecutar(id, request.motivo(), obtenerUsuarioLogueado());
+        return ResponseEntity.ok(mapper.toDetalleResponse(solicitud));
     }
 
     @PostMapping("/{id}/reabrir")
@@ -169,7 +144,7 @@ public class SolicitudController {
     public ResponseEntity<SolicitudDetalleResponse> reabrir(
             @PathVariable String id,
             @Valid @RequestBody ReabrirSolicitudRequest request) {
-        reabrir.ejecutar(id, request.motivo(), obtenerUsuarioLogueado());
-        return obtener(id);
+        Solicitud solicitud = reabrir.ejecutar(id, request.motivo(), obtenerUsuarioLogueado());
+        return ResponseEntity.ok(mapper.toDetalleResponse(solicitud));
     }
 }

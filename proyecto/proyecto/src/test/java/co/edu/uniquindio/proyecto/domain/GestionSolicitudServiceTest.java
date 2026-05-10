@@ -35,9 +35,9 @@ class GestionSolicitudServiceTest {
      */
     @BeforeEach
     void setUp() {
-        estudiante = new Estudiante("1", "Juan", new Email("e@u.com"));
-        admin = new Administrador("2", "Admin", new Email("a@u.com"));
-        profesor = new Profesor("3", "Profe", new Email("p@u.com"));
+        estudiante = new Estudiante("1", "Juan", new Email("e@u.com"),"password");
+        admin = new Administrador("2", "Admin", new Email("a@u.com"),"password");
+        profesor = new Profesor("3", "Profe", new Email("p@u.com"),"password");
 
         solicitud = new Solicitud(
                 new CodigoSolicitud("SOL-001"),
@@ -100,7 +100,7 @@ class GestionSolicitudServiceTest {
                 estudiante
         );
         
-        Profesor otro = new Profesor("4", "Otro", new Email("otro@u.com"));
+        Profesor otro = new Profesor("4", "Otro", new Email("otro@u.com"),"password");
 
         assertThrows(IllegalStateException.class, () ->
                 service.cancelarSolicitud(nuevaSolicitud, "Motivo", otro)

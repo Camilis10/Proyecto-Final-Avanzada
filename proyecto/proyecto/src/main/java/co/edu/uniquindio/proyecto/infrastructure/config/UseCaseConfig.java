@@ -74,7 +74,7 @@ public class UseCaseConfig {
     }
 
     @Bean
-    public CrearUsuarioUseCase crearUsuarioUseCase(UsuarioRepository usuarioRepository) {
-        return new CrearUsuarioUseCase(usuarioRepository);
+    public CrearUsuarioUseCase crearUsuarioUseCase(UsuarioRepository usuarioRepository, org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
+        return new CrearUsuarioUseCase(usuarioRepository, passwordEncoder);
     }
 }

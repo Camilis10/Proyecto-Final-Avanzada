@@ -13,7 +13,7 @@ public interface UsuarioPersistenceMapper {
     @Mapping(target = "email", source = "email")
     @Mapping(target = "password", source = "password")
     @Mapping(target = "rol", source = "rol")
-   // @Mapping(target = "activo", source = "activo")
+    @Mapping(target = "activo", source = "activo")
     @Mapping(target = "solicitudesRealizadas", ignore = true)
     @Mapping(target = "solicitudesAsignadas", ignore = true)
     UsuarioEntity toEntity(Usuario domain);

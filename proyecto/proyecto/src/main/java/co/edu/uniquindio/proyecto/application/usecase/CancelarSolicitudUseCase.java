@@ -21,7 +21,7 @@ public class CancelarSolicitudUseCase {
         this.service = service;
     }
 
-    public void ejecutar(String idSolicitud, String motivo, String idActor) {
+    public Solicitud ejecutar(String idSolicitud, String motivo, String idActor) {
 
         Solicitud solicitud = solicitudRepository.findById(idSolicitud)
                 .orElseThrow(() -> new IllegalArgumentException("Solicitud no encontrada"));
@@ -31,6 +31,6 @@ public class CancelarSolicitudUseCase {
 
         service.cancelarSolicitud(solicitud, motivo, actor);
 
-        solicitudRepository.save(solicitud);
+        return solicitudRepository.save(solicitud);
     }
 }

@@ -18,7 +18,7 @@ public class AtenderSolicitudUseCase {
         this.usuarioRepository = usuarioRepository;
     }
 
-    public void ejecutar(String idSolicitud, String idActor) {
+    public Solicitud ejecutar(String idSolicitud, String idActor) {
 
         Solicitud solicitud = repository.findById(idSolicitud)
                 .orElseThrow(() -> new IllegalArgumentException("Solicitud no encontrada"));
@@ -28,6 +28,6 @@ public class AtenderSolicitudUseCase {
 
         solicitud.marcarComoAtendida(actor);
 
-        repository.save(solicitud);
+        return repository.save(solicitud);
     }
 }

@@ -58,6 +58,10 @@ public abstract class Usuario {
         return activo;
     }
 
+    public boolean isActivo() {
+        return activo;
+    }
+
     public void desactivar() {
         this.activo = false;
     }
